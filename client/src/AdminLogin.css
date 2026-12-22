@@ -1,0 +1,35 @@
+
+.admin-login {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff1f7;
+}
+
+.admin-login form {
+  background: white;
+  padding: 40px;
+  width: 350px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.admin-login h2 {
+  color: #9d174d;
+  margin-bottom: 25px;
+}
+
+.admin-login input {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 18px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.admin-login button {
+  width: 100%;
+  padding: 13px;
+}

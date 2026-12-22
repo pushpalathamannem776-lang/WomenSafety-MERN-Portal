@@ -1,0 +1,253 @@
+
+/* =====================================
+   SHESUPPORT - PREMIUM EMERGENCY DESIGN
+===================================== */
+
+.emergency-section {
+  padding: 80px 6%;
+  background: linear-gradient(135deg, #fff7fa, #fff0f5);
+  text-align: center;
+}
+
+/* SECTION HEADING */
+
+.emergency-section > h2 {
+  color: #a72e5b;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.emergency-intro {
+  max-width: 700px;
+  margin: 0 auto 45px;
+  color: #766775;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* EMERGENCY GRID */
+
+.emergency-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1250px;
+  margin: auto;
+  align-items: stretch;
+}
+
+/* EMERGENCY CARDS */
+
+.emergency-card {
+  position: relative;
+  padding: 32px 22px;
+  background: #ffffff;
+  border: 1px solid #f0dce5;
+  border-radius: 20px;
+  box-shadow: 0 6px 22px rgba(80, 30, 55, 0.06);
+  transition: 0.3s ease;
+  overflow: hidden;
+}
+
+.emergency-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #bd3565, #f2a5bf);
+}
+
+.emergency-card:hover {
+  transform: translateY(-8px);
+  border-color: #e6a9c0;
+  box-shadow: 0 15px 32px rgba(189, 53, 101, 0.13);
+}
+
+/* ICON */
+
+.emergency-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 18px;
+  background: #fff0f5;
+  border-radius: 20px;
+  font-size: 39px;
+  transition: 0.3s ease;
+}
+
+.emergency-card:hover .emergency-icon {
+  transform: scale(1.08);
+}
+
+/* CARD TITLE */
+
+.emergency-card h3 {
+  color: #493044;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+
+/* HELPLINE NUMBER */
+
+.emergency-card h2 {
+  display: inline-block;
+  color: #bd3565;
+  background: #fff0f5;
+  padding: 9px 18px;
+  border-radius: 12px;
+  font-size: 31px;
+  font-weight: 800;
+  margin: 10px 0 17px;
+}
+
+/* DESCRIPTION */
+
+.emergency-card p {
+  color: #766d79;
+  font-size: 14px;
+  line-height: 1.8;
+  min-height: 75px;
+}
+
+/* CALL BUTTON */
+
+.call-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 190px;
+  padding: 13px 20px;
+  margin-top: 20px;
+  background: linear-gradient(135deg, #d94c7e, #a92d5e);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.call-button:hover {
+  background: #39243b;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 17px rgba(189, 53, 101, 0.2);
+}
+
+/* SAFETY GUIDANCE */
+
+.safety-guidance {
+  max-width: 1100px;
+  margin: 55px auto 0;
+  padding: 38px;
+  background: white;
+  border: 1px solid #f0dce5;
+  border-radius: 20px;
+  box-shadow: 0 7px 25px rgba(80, 30, 55, 0.06);
+  text-align: left;
+}
+
+.safety-guidance h3 {
+  color: #a92d5e;
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.safety-guidance ul {
+  padding-left: 25px;
+  color: #716775;
+  line-height: 2.2;
+  font-size: 15px;
+}
+
+.safety-guidance li {
+  padding-left: 5px;
+}
+
+.safety-guidance li::marker {
+  color: #bd3565;
+}
+
+/* EMERGENCY NOTE */
+
+.emergency-note {
+  max-width: 900px;
+  margin: 30px auto 0;
+  padding: 20px;
+  background: #ffeaf1;
+  border-left: 5px solid #bd3565;
+  border-radius: 10px;
+  color: #9f2855;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.9;
+  text-align: left;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .emergency-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .emergency-section {
+    padding: 48px 5%;
+  }
+
+  .emergency-section > h2 {
+    font-size: 27px;
+  }
+
+  .emergency-intro {
+    font-size: 14px;
+    margin-bottom: 30px;
+  }
+
+  .emergency-container {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+
+  .emergency-card {
+    padding: 28px 22px;
+  }
+
+  .emergency-card p {
+    min-height: auto;
+  }
+
+  .safety-guidance {
+    padding: 25px 20px;
+    margin-top: 35px;
+  }
+
+  .safety-guidance h3 {
+    font-size: 20px;
+  }
+
+  .safety-guidance ul {
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .emergency-note {
+    font-size: 13px;
+    padding: 16px;
+  }
+}
