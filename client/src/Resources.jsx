@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import "./Resources.css";
 
-const API_URL = "http://localhost:5000/api/resources";
+// Backend URL for local development and Render deployment
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/resources`;
 
 // Safely read saved favourites
 const getSavedFavourites = () => {

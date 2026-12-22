@@ -2,6 +2,9 @@
 import { useState } from "react";
 import "./Login.css";
 
+// Backend URL for local and Render deployment
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function Login({ onLogin, onClose }) {
   const [isRegister, setIsRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +39,7 @@ function Login({ onLogin, onClose }) {
       const endpoint = isRegister ? "register" : "login";
 
       const response = await fetch(
-        `http://localhost:5000/api/auth/${endpoint}`,
+        `${API_URL}/api/auth/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -170,3 +173,4 @@ function Login({ onLogin, onClose }) {
 }
 
 export default Login;
+

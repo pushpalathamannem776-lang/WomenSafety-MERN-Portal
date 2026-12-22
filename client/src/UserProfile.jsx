@@ -2,6 +2,9 @@
 import { useState, useEffect } from "react";
 import "./UserProfile.css";
 
+// Backend URL for local and Render deployment
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 // Read saved favourites safely
 const getSavedFavourites = () => {
   try {
@@ -14,6 +17,8 @@ const getSavedFavourites = () => {
     return [];
   }
 };
+
+const getResourceId = (item) => item?._id || item?.id;
 
 function UserProfile() {
   const getSavedUser = () => {
@@ -35,22 +40,17 @@ function UserProfile() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
-  // Favourite Resources
   const [favourites, setFavourites] = useState(getSavedFavourites);
 
   const token = localStorage.getItem("token");
 
-  // Listen for favourite changes from Resources.jsx
+  // Listen for favourite changes
   useEffect(() => {
     const syncFavourites = () => {
       setFavourites(getSavedFavourites());
     };
 
-    window.addEventListener(
-      "sheSupportFavouritesUpdated",
-      syncFavourites
-    );
-
+    window.addEventListener("sheSupportFavouritesUpdated", syncFavourites);
     window.addEventListener("storage", syncFavourites);
 
     return () => {
@@ -58,15 +58,14 @@ function UserProfile() {
         "sheSupportFavouritesUpdated",
         syncFavourites
       );
-
       window.removeEventListener("storage", syncFavourites);
     };
   }, []);
 
-  // REMOVE FAVOURITE
+  // Remove favourite
   const removeFavourite = (id) => {
     const updatedFavourites = favourites.filter(
-      (item) => item.id !== id
+      (item) => getResourceId(item) !== id
     );
 
     localStorage.setItem(
@@ -81,7 +80,7 @@ function UserProfile() {
     );
   };
 
-  // UPDATE PROFILE
+  // Update profile
   const handleSave = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -94,30 +93,22 @@ function UserProfile() {
     try {
       setLoading(true);
 
-      const response = await fetch(
-        "http://localhost:5000/api/profile",
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({ name, email })
-        }
-      );
+      const response = await fetch(`${API_URL}/api/profile`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ name, email })
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Profile update failed."
-        );
+        throw new Error(data.message || "Profile update failed.");
       }
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
+      localStorage.setItem("user", JSON.stringify(data.user));
 
       setName(data.user.name);
       setEmail(data.user.email);
@@ -131,7 +122,7 @@ function UserProfile() {
     }
   };
 
-  // CHANGE PASSWORD
+  // Change password
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -142,9 +133,7 @@ function UserProfile() {
     }
 
     if (newPassword.length < 6) {
-      setMessage(
-        "New password must contain at least 6 characters."
-      );
+      setMessage("New password must contain at least 6 characters.");
       return;
     }
 
@@ -152,7 +141,7 @@ function UserProfile() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/profile/change-password",
+        `${API_URL}/api/profile/change-password`,
         {
           method: "PUT",
           headers: {
@@ -169,9 +158,7 @@ function UserProfile() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Password change failed."
-        );
+        throw new Error(data.message || "Password change failed.");
       }
 
       setCurrentPassword("");
@@ -186,7 +173,7 @@ function UserProfile() {
     }
   };
 
-  // LOGOUT
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -206,15 +193,12 @@ function UserProfile() {
         </p>
 
         {message && (
-          <p className="profile-message">
-            {message}
-          </p>
+          <p className="profile-message">{message}</p>
         )}
 
         {/* PROFILE DETAILS */}
 
         <form onSubmit={handleSave}>
-
           <label>Full Name</label>
 
           <input
@@ -245,7 +229,6 @@ function UserProfile() {
                 type="button"
                 onClick={() => {
                   const savedUser = getSavedUser();
-
                   setName(savedUser.name || "");
                   setEmail(savedUser.email || "");
                   setEditing(false);
@@ -266,13 +249,11 @@ function UserProfile() {
               Edit Profile
             </button>
           )}
-
         </form>
 
         {/* PASSWORD SECTION */}
 
         <div className="profile-actions">
-
           <button
             type="button"
             onClick={() => {
@@ -285,15 +266,12 @@ function UserProfile() {
 
           {showPasswordForm && (
             <form onSubmit={handlePasswordChange}>
-
               <label>Current Password</label>
 
               <input
                 type="password"
                 value={currentPassword}
-                onChange={(e) =>
-                  setCurrentPassword(e.target.value)
-                }
+                onChange={(e) => setCurrentPassword(e.target.value)}
                 required
               />
 
@@ -302,9 +280,7 @@ function UserProfile() {
               <input
                 type="password"
                 value={newPassword}
-                onChange={(e) =>
-                  setNewPassword(e.target.value)
-                }
+                onChange={(e) => setNewPassword(e.target.value)}
                 minLength="6"
                 required
               />
@@ -312,16 +288,13 @@ function UserProfile() {
               <button type="submit" disabled={loading}>
                 {loading ? "Updating..." : "Update Password"}
               </button>
-
             </form>
           )}
-
         </div>
 
         {/* FAVOURITE RESOURCES */}
 
         <div className="profile-action-item favourites-section">
-
           <h3>💗 My Favourite Resources</h3>
 
           <p className="favourite-count">
@@ -330,50 +303,44 @@ function UserProfile() {
 
           {favourites.length > 0 ? (
             <div className="favourites-list">
+              {favourites.map((item) => {
+                const itemId = getResourceId(item);
 
-              {favourites.map((item) => (
-                <div
-                  className="favourite-resource-card"
-                  key={item.id}
-                >
-
-                  <div className="favourite-resource-info">
-
-                    <span className="favourite-icon">
-                      {item.icon || "🌸"}
-                    </span>
-
-                    <h4>{item.title}</h4>
-
-                    <p>{item.category}</p>
-
-                    <p>{item.description}</p>
-
-                  </div>
-
-                  <button
-                    type="button"
-                    className="remove-favourite-btn"
-                    onClick={() => removeFavourite(item.id)}
+                return (
+                  <div
+                    className="favourite-resource-card"
+                    key={itemId}
                   >
-                    🗑️ Remove
-                  </button>
+                    <div className="favourite-resource-info">
+                      <span className="favourite-icon">
+                        {item.icon || "🌸"}
+                      </span>
 
-                </div>
-              ))}
+                      <h4>{item.title}</h4>
+                      <p>{item.category}</p>
+                      <p>{item.description}</p>
+                    </div>
 
+                    <button
+                      type="button"
+                      className="remove-favourite-btn"
+                      onClick={() => removeFavourite(itemId)}
+                    >
+                      🗑️ Remove
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="empty-favourites">
               <span>💔</span>
               <h4>No Favourite Resources Yet</h4>
               <p>
-                Visit the Resources page and add your
-                favourite resources.
+                Visit the Resources page and add your favourite resources.
               </p>
             </div>
           )}
-
         </div>
 
         {/* LOGOUT */}
@@ -392,5 +359,6 @@ function UserProfile() {
 }
 
 export default UserProfile;
+
 
 

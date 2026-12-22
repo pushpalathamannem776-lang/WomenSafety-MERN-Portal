@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import "./AdminDashboard.css";
 
-const API_URL = "http://localhost:5000/api";
+// Backend URL for local development and Render deployment
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`;
 
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("resources");
@@ -64,8 +66,7 @@ function AdminDashboard() {
     loadData();
   }, []);
 
-  // PART 2 WILL CONTINUE HERE
-    // Add a new resource
+  // Add a new resource
   const addResource = async (resourceData) => {
     try {
       const response = await fetch(`${API_URL}/resources`, {
@@ -160,7 +161,8 @@ function AdminDashboard() {
       alert(err.message);
     }
   };
-    return (
+
+  return (
     <div className="admin-dashboard">
       <div className="admin-header">
         <div>
@@ -304,7 +306,8 @@ function AdminDashboard() {
       )}
     </div>
   );
-  }
+}
 
 export default AdminDashboard;
+
 
