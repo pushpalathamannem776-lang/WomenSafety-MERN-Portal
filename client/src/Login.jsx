@@ -54,6 +54,7 @@ function Login({ onLogin, onClose }) {
       );
 
       const data = await response.json();
+      console.log("LOGIN RESPONSE:", data);
 
       if (!response.ok) {
         throw new Error(data.message || "Something went wrong.");

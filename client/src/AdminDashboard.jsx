@@ -2,8 +2,19 @@
 import { useEffect, useState } from "react";
 import "./AdminDashboard.css";
 
-// Backend URL for local development and Render deployment
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`;
+
+const emptyForm = {
+  title: "",
+  category: "",
+  description: "",
+  fullDescription: "",
+  eligibility: "",
+  benefits: "",
+  phone: "",
+  link: "",
+  icon: "🌸",
+};
 
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("resources");
@@ -11,6 +22,11 @@ function AdminDashboard() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
 
   const token = localStorage.getItem("token");
 
@@ -66,31 +82,98 @@ function AdminDashboard() {
     loadData();
   }, []);
 
-  // Add a new resource
-  const addResource = async (resourceData) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const openAddForm = () => {
+    setEditingId(null);
+    setFormData(emptyForm);
+    setShowForm(true);
+  };
+
+  const openEditForm = (resource) => {
+    setEditingId(resource._id);
+
+    setFormData({
+      title: resource.title || "",
+      category: resource.category || "",
+      description: resource.description || "",
+      fullDescription: resource.fullDescription || "",
+      eligibility: resource.eligibility || "",
+      benefits: Array.isArray(resource.benefits)
+        ? resource.benefits.join("\n")
+        : "",
+      phone: resource.phone || "",
+      link: resource.link || "",
+      icon: resource.icon || "🌸",
+    });
+
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setFormData(emptyForm);
+  };
+
+  const saveResource = async (e) => {
+    e.preventDefault();
+
     try {
-      const response = await fetch(`${API_URL}/resources`, {
-        method: "POST",
-        headers: getHeaders(),
-        body: JSON.stringify(resourceData),
-      });
+      setSaving(true);
+
+      const payload = {
+        ...formData,
+        benefits: formData.benefits
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      };
+
+      const isEditing = Boolean(editingId);
+
+      const response = await fetch(
+        isEditing
+          ? `${API_URL}/resources/${editingId}`
+          : `${API_URL}/resources`,
+        {
+          method: isEditing ? "PUT" : "POST",
+          headers: getHeaders(),
+          body: JSON.stringify(payload),
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to add resource");
+        throw new Error(
+          data.message ||
+            (isEditing ? "Failed to update resource" : "Failed to add resource")
+        );
       }
 
-      alert("Resource added successfully!");
+      alert(
+        isEditing
+          ? "Resource updated successfully!"
+          : "Resource added successfully!"
+      );
+
+      closeForm();
       await loadData();
-      return true;
     } catch (err) {
       alert(err.message);
-      return false;
+    } finally {
+      setSaving(false);
     }
   };
 
-  // Delete a resource
   const deleteResource = async (id) => {
     if (!window.confirm("Are you sure you want to delete this resource?")) {
       return;
@@ -115,7 +198,6 @@ function AdminDashboard() {
     }
   };
 
-  // Update report status
   const updateReport = async (id, status) => {
     try {
       const response = await fetch(`${API_URL}/reports/${id}/status`, {
@@ -137,7 +219,6 @@ function AdminDashboard() {
     }
   };
 
-  // Delete a report
   const deleteReport = async (id) => {
     if (!window.confirm("Are you sure you want to delete this report?")) {
       return;
@@ -223,7 +304,112 @@ function AdminDashboard() {
 
       {!loading && activeTab === "resources" && (
         <section className="admin-section">
-          <h2>Resources Management</h2>
+          <div className="admin-header">
+            <div>
+              <h2>Resources Management</h2>
+              <p>Add, edit and manage support resources.</p>
+            </div>
+
+            <button className="refresh-btn" onClick={openAddForm}>
+              + Add Resource
+            </button>
+          </div>
+
+          {showForm && (
+            <form className="resource-form" onSubmit={saveResource}>
+              <h2>{editingId ? "Edit Resource" : "Add New Resource"}</h2>
+
+              <label>Resource Title *</label>
+              <input
+                name="title"
+                value={formData.title}
+                onChange={handleInputChange}
+                placeholder="Example: Women Helpline"
+                required
+              />
+
+              <label>Category *</label>
+              <input
+                name="category"
+                value={formData.category}
+                onChange={handleInputChange}
+                placeholder="Example: Helplines"
+                required
+              />
+
+              <label>Short Description *</label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                placeholder="Enter a short description"
+                required
+              />
+
+              <label>Full Description</label>
+              <textarea
+                name="fullDescription"
+                value={formData.fullDescription}
+                onChange={handleInputChange}
+                placeholder="Enter detailed information"
+              />
+
+              <label>Eligibility</label>
+              <textarea
+                name="eligibility"
+                value={formData.eligibility}
+                onChange={handleInputChange}
+                placeholder="Who can use this resource?"
+              />
+
+              <label>Benefits (Enter each benefit on a new line)</label>
+              <textarea
+                name="benefits"
+                value={formData.benefits}
+                onChange={handleInputChange}
+                placeholder={"Free support\nLegal guidance\nEmergency assistance"}
+              />
+
+              <label>Phone Number</label>
+              <input
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+                placeholder="Enter phone number"
+              />
+
+              <label>Official Website Link</label>
+              <input
+                name="link"
+                type="url"
+                value={formData.link}
+                onChange={handleInputChange}
+                placeholder="https://example.com"
+              />
+
+              <label>Icon (Emoji)</label>
+              <input
+                name="icon"
+                value={formData.icon}
+                onChange={handleInputChange}
+                placeholder="🌸"
+              />
+
+              <div className="resource-form-actions">
+                <button type="submit" disabled={saving}>
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                      ? "Update Resource"
+                      : "Add Resource"}
+                </button>
+
+                <button type="button" onClick={closeForm}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
 
           {resources.length === 0 ? (
             <p>No resources found.</p>
@@ -232,17 +418,28 @@ function AdminDashboard() {
               {resources.map((resource) => (
                 <div className="admin-item" key={resource._id}>
                   <div>
-                    <h3>{resource.title || resource.name}</h3>
+                    <h3>
+                      {resource.icon || "🌸"} {resource.title}
+                    </h3>
                     <p>{resource.description}</p>
                     <span>{resource.category}</span>
                   </div>
 
-                  <button
-                    className="delete-btn"
-                    onClick={() => deleteResource(resource._id)}
-                  >
-                    Delete
-                  </button>
+                  <div className="report-actions">
+                    <button
+                      className="refresh-btn"
+                      onClick={() => openEditForm(resource)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="delete-btn"
+                      onClick={() => deleteResource(resource._id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -309,5 +506,3 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
-
-
